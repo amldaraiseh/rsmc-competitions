@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Mawhiba Challenge · تحدّي موهبة</title>
+<title>Brain Challenge · تحدّي العقول</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -93,6 +93,14 @@ input:focus{outline:none;border-color:var(--green)}
 .status h2{font-size:30px;color:#fff}
 .status p{font-size:20px;color:var(--pill);margin-top:8px}
 .pts{font-size:44px;font-weight:800;color:var(--yellow);text-align:center}
+.ansbox{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;min-height:46px}
+.ansbox .chip{font-size:17px;padding:7px 14px}
+.chip.first{background:var(--yellow)}
+.chip .pp{color:var(--green);font-weight:800;margin-left:6px}
+.timer.hurry{background:var(--orange);color:#fff;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.avatar{font-size:72px;text-align:center}
 .foot{position:relative;z-index:2;display:flex;justify-content:space-between;padding:10px 32px 18px;font-size:14px;letter-spacing:2px;color:#BFDCD4}
 @media (max-width:900px){
  .tri{width:44vw}
@@ -108,13 +116,12 @@ input:focus{outline:none;border-color:var(--green)}
  <img class="tri" src="../img/live-tri.png" alt="">
  <header>
   <img class="logo" src="../img/logo_white.svg" alt="Riyadh Schools">
-  <div class="mw"><img src="../img/mawhiba-h.png" alt="Mawhiba"></div>
  </header>
  <main>
   <!-- ============ PLAYER ============ -->
   <section class="screen" id="pJoin">
    <div class="pl">
-    <div><span class="kick">MAWHIBA CHALLENGE · <span class="ar">تحدّي موهبة</span></span></div>
+    <div><span class="kick">BRAIN CHALLENGE · <span class="ar">تحدّي العقول</span></span></div>
     <div class="card">
      <h2>Join the challenge</h2>
      <div class="sub ar">انضموا إلى التحدّي</div>
@@ -130,7 +137,7 @@ input:focus{outline:none;border-color:var(--green)}
 
   <section class="screen" id="pWait">
    <div class="pl status">
-    <div class="big">✓</div>
+    <div class="avatar" id="pAv">✓</div>
     <h2 id="pHello">You're in!</h2>
     <p>Look at the main screen — the challenge starts soon</p>
     <p class="ar">انظروا إلى الشاشة… سيبدأ التحدّي قريبًا</p>
@@ -183,10 +190,10 @@ input:focus{outline:none;border-color:var(--green)}
   <!-- ============ HOST ============ -->
   <section class="screen" id="hStart">
    <div style="max-width:760px;margin:auto 0">
-    <span class="kick">MAWHIBA CHALLENGE · <span class="ar">تحدّي موهبة</span></span>
-    <h1 style="font-size:64px;margin-top:18px">Can you beat a Grade 3 student?</h1>
-    <div class="ar" style="font-size:34px;font-weight:700;color:var(--yellow);margin-top:10px">هل تتفوقون على طالب في الصف الثالث؟</div>
-    <p style="font-size:22px;color:var(--pill);margin-top:16px">5 questions · 20 seconds each · points for speed</p>
+    <span class="kick">BRAIN CHALLENGE · <span class="ar">تحدّي العقول</span></span>
+    <h1 style="font-size:68px;margin-top:18px">Ready to test your brain?</h1>
+    <div class="ar" style="font-size:36px;font-weight:700;color:var(--yellow);margin-top:10px;text-align:left">هل أنتم مستعدون لتحدّي عقولكم؟</div>
+    <p style="font-size:22px;color:var(--pill);margin-top:16px">5 questions · 20 seconds each · faster = more points ⚡</p><p class="ar" style="font-size:20px;color:var(--pill);margin-top:4px;text-align:left">5 أسئلة · 20 ثانية لكل سؤال · الأسرع يحصد نقاطًا أكثر</p>
     <div class="ctr" style="justify-content:flex-start;margin-top:30px">
      <button class="btn" id="btnCreate">Open the game room</button>
     </div>
@@ -197,9 +204,9 @@ input:focus{outline:none;border-color:var(--green)}
   <section class="screen" id="hLobby">
    <div class="lobby">
     <div>
-     <span class="kick">MAWHIBA CHALLENGE · <span class="ar">تحدّي موهبة</span></span>
+     <span class="kick">BRAIN CHALLENGE · <span class="ar">تحدّي العقول</span></span>
      <h1 style="font-size:56px;margin-top:16px">Scan. Join. Play.</h1>
-     <div class="ar" style="font-size:30px;font-weight:700;color:var(--yellow);margin-top:6px">امسحوا الرمز وانضموا</div>
+     <div class="ar" style="font-size:30px;font-weight:700;color:var(--yellow);margin-top:6px;text-align:left">امسحوا الرمز وانضموا</div>
      <div class="count" id="hCount">Waiting for players…</div>
      <div class="names" id="hNames"></div>
      <div class="ctr" style="justify-content:flex-start">
@@ -226,11 +233,13 @@ input:focus{outline:none;border-color:var(--green)}
     <div class="arq ar" id="hQar"></div>
    </div>
    <div class="opts" id="hOpts"></div>
-   <div style="display:flex;align-items:center;margin-top:16px">
+   <div class="ansbox" id="hAnsList"></div>
+   <div style="display:flex;align-items:center;margin-top:12px">
     <div class="answered" id="hAns" style="margin-top:0">0 answers</div>
     <button class="btn ghost" id="btnSkip" style="margin-left:auto;font-size:16px;padding:10px 20px">Show answer now ›</button>
    </div>
    <div class="card explain" id="hExplain" style="display:none"></div>
+   <div class="ansbox" id="hRight"></div>
    <div class="ctr" id="hRevealCtr" style="display:none;justify-content:flex-end">
     <button class="btn" id="btnBoard">Leaderboard ›</button>
    </div>
@@ -248,14 +257,15 @@ input:focus{outline:none;border-color:var(--green)}
   <section class="screen" id="hEnd">
    <div style="text-align:center">
     <span class="kick">WINNERS · <span class="ar">الفائزون</span></span>
-    <h1 style="font-size:56px;margin-top:12px">You just thought like a Mawhiba student</h1>
-    <div class="ar" style="font-size:30px;font-weight:700;color:var(--yellow);margin-top:6px">لقد فكّرتم للتو كطالبٍ في مقياس موهبة</div>
+    <h1 style="font-size:60px;margin-top:12px">Great thinking, everyone! 🎉</h1>
+    <div class="ar" style="font-size:32px;font-weight:700;color:var(--yellow);margin-top:6px">أحسنتم جميعًا!</div>
    </div>
    <div class="podium" id="hPodium"></div>
    <div class="ctr"><button class="btn ghost" id="btnFull">Full results</button></div>
    <div class="board" id="hFull" style="display:none"></div>
   </section>
  </main>
+ <canvas id="confetti"></canvas>
  <div class="foot"><span>RIYADH SCHOOLS · MISK CITY</span><span class="ar" style="letter-spacing:0">مدارس الرياض – مدينة مسك</span></div>
 </div>
 
@@ -266,19 +276,19 @@ import { getDatabase, ref, set, get, update, push, onValue, off, serverTimestamp
 const firebaseConfig = { projectId:"rsmc-mawhiba-quiz", databaseURL:"https://rsmc-mawhiba-quiz-default-rtdb.europe-west1.firebasedatabase.app", appId:"1:1024455097770:web:730aa2942df230ea93bfd3" };
 
 const QS = [
- {lvl:"Level 1 · Grades 3–5 · Verbal", en:"Day : week , Month : ?", ar:"يوم : أسبوع ، شهر : ؟",
+ {lvl:"Verbal", en:"Day : week , Month : ?", ar:"يوم : أسبوع ، شهر : ؟",
   o:[["year","سنة"],["hour","ساعة"],["day","يوم"],["minute","دقيقة"]], c:0,
   ex:"<b>year</b> — a week is made of days; a year is made of months. <span class='ar'>الأسبوع من أيام، والسنة من شهور.</span>"},
- {lvl:"Level 1 · Grades 3–5 · Math", en:"How many numbers from 1 to 30 contain the digit 2?", ar:"كم عددًا من 1 إلى 30 يحتوي على الرقم 2؟",
+ {lvl:"Math", en:"How many numbers from 1 to 30 contain the digit 2?", ar:"كم عددًا من 1 إلى 30 يحتوي على الرقم 2؟",
   o:[["13",""],["10",""],["12",""],["11",""]], c:2,
   ex:"<b>12</b> — 2, 12, then 20–29 (10 numbers). 22 counts once! <span class='ar'>2، 12، ثم من 20 إلى 29.</span>"},
- {lvl:"Level 2 · Grades 6–8 · Verbal", en:"What comes next: Sunday, Tuesday, Thursday, ?", ar:"ما التالي: الأحد، الثلاثاء، الخميس، ؟",
+ {lvl:"Verbal", en:"What comes next: Sunday, Tuesday, Thursday, ?", ar:"ما التالي: الأحد، الثلاثاء، الخميس، ؟",
   o:[["Wednesday","الأربعاء"],["Friday","الجمعة"],["Monday","الاثنين"],["Saturday","السبت"]], c:3,
   ex:"<b>Saturday</b> — skip one day each time. <span class='ar'>نقفز يومًا في كل مرة.</span>"},
- {lvl:"Level 2 · Grades 6–8 · Math", en:"What comes next: 2, 6, 12, 20, ?", ar:"ما العدد التالي: 2، 6، 12، 20، ؟",
+ {lvl:"Math", en:"What comes next: 2, 6, 12, 20, ?", ar:"ما العدد التالي: 2، 6، 12، 20، ؟",
   o:[["30",""],["24",""],["32",""],["28",""]], c:0,
   ex:"<b>30</b> — differences 4, 6, 8, then 10 (or 5 × 6). <span class='ar'>الفروق 4، 6، 8، ثم 10.</span>"},
- {lvl:"Level 3 · Grades 9–10 · Science", en:"An object of mass 120 g and volume 150 cm³ is put in water. What happens?", ar:"جسم كتلته 120 غ وحجمه 150 سم³ وُضع في الماء. ماذا يحدث؟",
+ {lvl:"Science", en:"An object of mass 120 g and volume 150 cm³ is put in water. What happens?", ar:"جسم كتلته 120 غ وحجمه 150 سم³ وُضع في الماء. ماذا يحدث؟",
   o:[["it hangs in the middle","يبقى معلّقًا في المنتصف"],["it floats","يطفو"],["it dissolves","يذوب"],["it sinks","يغوص"]], c:1,
   ex:"<b>it floats</b> — density = 120 ÷ 150 = 0.8 g/cm³, less than water. <span class='ar'>كثافته أقل من الماء.</span>"}
 ];
@@ -300,6 +310,17 @@ function optHTML(q, i, extra=""){
  const [en, ar] = q.o[i];
  return `<button class="opt o${i} ${extra}" data-i="${i}"><span class="L">${L[i]}</span><span class="t"><span>${esc(en)}</span>${ar?`<small class="ar">${esc(ar)}</small>`:""}</span></button>`;
 }
+
+
+const EMO = ["🦊","🐼","🦁","🐯","🐨","🐸","🦉","🐙","🦄","🐝","🐬","🦋","🐢","🦜","🐧","🐳","🦒","🐞","🌟","🚀","🎯","🧠","⚡","🌈"];
+function confetti(ms=4000){
+ const c=$("confetti"), x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+ const cols=["#35C4EC","#47BA79","#7655A4","#F47C57","#FED873","#ffffff"];
+ const ps=Array.from({length:180},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:5+Math.random()*7,c:cols[Math.random()*cols.length|0],vy:2+Math.random()*4,vx:-2+Math.random()*4,a:Math.random()*6}));
+ const end=Date.now()+ms;
+ (function f(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore();}); if(Date.now()<end) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })();
+}
+const nm = p => (p.e?p.e+" ":"") + p.name;
 
 const params = new URLSearchParams(location.search);
 if (params.has("host")) host(); else player();
@@ -340,14 +361,16 @@ function host(){
    const ps = players();
    $("hCount").textContent = ps.length ? `${ps.length} player${ps.length>1?"s":""} joined · انضم ${ps.length}` : "Waiting for players… · بانتظار المشاركين";
    const box = $("hNames"); const have = new Set([...box.children].map(c=>c.dataset.id));
-   ps.forEach(p => { if(!have.has(p.id)){ const d=document.createElement("span"); d.className="chip"; d.dataset.id=p.id; d.textContent=p.name; box.appendChild(d);} });
+   ps.forEach(p => { if(!have.has(p.id)){ const d=document.createElement("span"); d.className="chip"; d.dataset.id=p.id; d.textContent=nm(p); box.appendChild(d);} });
    [...box.children].forEach(c => { if(!ps.find(p=>p.id===c.dataset.id)) c.remove(); });
    $("btnStart").disabled = ps.length === 0;
   }
   if(g.state === "question"){
    if(lastState!=="question" || lastQ!==g.q) drawQuestion();
-   const n = Object.keys((g.answers||{})[g.q]||{}).length, tot = players().length;
+   const aq = (g.answers||{})[g.q]||{}; const n = Object.keys(aq).length, tot = players().length;
    $("hAns").textContent = `${n} / ${tot} answered · أجاب ${n}`;
+   const box = $("hAnsList"); const have = new Set([...box.children].map(c=>c.dataset.id));
+   Object.entries(aq).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).forEach(([pid],k)=>{ if(!have.has(pid) && (g.players||{})[pid]){ const d=document.createElement("span"); d.className="chip"+(box.children.length===0?" first":""); d.dataset.id=pid; d.textContent=(box.children.length===0?"⚡ ":"")+nm(g.players[pid]); box.appendChild(d);} });
    if(tot>0 && n>=tot) reveal();
   }
   lastState = g.state; lastQ = g.q;
@@ -366,11 +389,12 @@ function host(){
   $("hLvl").textContent = q.lvl + "  ·  " + (g.q+1) + " / " + QS.length;
   $("hQen").textContent = q.en; $("hQar").textContent = q.ar;
   $("hOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i)).join("");
-  $("hExplain").style.display = "none"; $("hRevealCtr").style.display = "none"; $("btnSkip").style.display = "";
+  $("hExplain").style.display = "none"; $("hRevealCtr").style.display = "none"; $("hAnsList").innerHTML=""; $("hRight").innerHTML=""; $("hTime").classList.remove("hurry"); $("btnSkip").style.display = "";
   clearInterval(timerInt);
   timerInt = setInterval(() => {
    const left = Math.max(0, Math.ceil(T - (now() - (g.qStart||now()))/1000));
    $("hTime").textContent = left;
+   $("hTime").classList.toggle("hurry", left<=5 && left>0);
    if(left <= 0) reveal();
   }, 200);
  }
@@ -383,11 +407,11 @@ function host(){
   const qi = g.q, q = QS[qi];
   const snap = await get(ref(db, `games/${code}/answers/${qi}`));
   const ans = snap.val() || {};
-  const counts = [0,0,0,0]; const upd = {};
+  const counts = [0,0,0,0]; const upd = {}; const rights = [];
   const ps = g.players || {};
   for(const [pid, p] of Object.entries(ps)){
    const a = ans[pid]; let pts = 0;
-   if(a && typeof a.a === "number"){ counts[a.a]++; if(a.a === q.c){ const el = Math.min(T, Math.max(0, ((a.t||0) - (g.qStart||0))/1000)); pts = Math.round(1000 - 500*el/T); } }
+   if(a && typeof a.a === "number"){ counts[a.a]++; if(a.a === q.c){ const el = Math.min(T, Math.max(0, ((a.t||0) - (g.qStart||0))/1000)); pts = Math.round(1000 - 500*el/T); rights.push({p, pts}); } }
    upd[`players/${pid}/score`] = (p.score||0) + pts;
    upd[`players/${pid}/last`] = pts;
    upd[`players/${pid}/lastQ`] = qi;
@@ -397,7 +421,10 @@ function host(){
   const tot = counts.reduce((a,b)=>a+b,0) || 1;
   $("hOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i, i===q.c?"right":"dim")).join("");
   [...$("hOpts").children].forEach((b,i)=>{ const s=document.createElement("span"); s.className="bar"; s.textContent=counts[i]; b.appendChild(s); });
-  $("hTime").textContent = "✓";
+  $("hTime").textContent = "✓"; $("hTime").classList.remove("hurry"); $("hAnsList").innerHTML = "";
+  rights.sort((a,b)=>b.pts-a.pts);
+  $("hRight").innerHTML = rights.length ? `<span class="chip" style="background:var(--green);color:#fff">✓ Got it right · أجابوا صح</span>` + rights.map(r=>`<span class="chip">${esc(nm(r.p))}<span class="pp">+${r.pts}</span></span>`).join("") : `<span class="chip" style="background:var(--orange);color:#fff">Nobody got this one! · لم يُجب أحد بشكل صحيح</span>`;
+  if(rights.length) confetti(1800);
   $("hExplain").innerHTML = q.ex; $("hExplain").style.display = "";
   $("btnSkip").style.display = "none"; $("hRevealCtr").style.display = "flex";
   $("btnBoard").textContent = qi === QS.length-1 ? "Final results ›" : "Leaderboard ›";
@@ -408,15 +435,16 @@ function host(){
   await update(ref(db,"games/"+code),{state:"board"});
   show("hBoard");
   $("hBoardTitle").textContent = `After question ${g.q+1} · بعد السؤال ${g.q+1}`;
-  $("hBoardList").innerHTML = ranked().slice(0,5).map((p,i)=>`<div class="row g${i+1}"><span class="r">${i+1}</span><span class="n">${esc(p.name)}</span>${p.last?`<span class="plus">+${p.last}</span>`:""}<span class="s">${p.score||0}</span></div>`).join("");
+  $("hBoardList").innerHTML = ranked().slice(0,5).map((p,i)=>`<div class="row g${i+1}"><span class="r">${i+1}</span><span class="n">${esc(nm(p))}</span>${p.last?`<span class="plus">+${p.last}</span>`:""}<span class="s">${p.score||0}</span></div>`).join("");
  };
  $("btnNext").onclick = () => goQ(g.q+1);
 
  function finale(){
   show("hEnd");
   const r = ranked(); const order = [1,0,2]; const h = [190,250,150]; const col=["#E3E8E7","#FED873","#F6C3A9"];
-  $("hPodium").innerHTML = order.filter(i=>r[i]).map(i=>`<div class="pod"><div class="nm">${esc(r[i].name)}</div><div class="sc">${r[i].score||0} pts</div><div class="blk" style="height:${h[order.indexOf(i)]}px;background:${col[order.indexOf(i)]}">${i+1}</div></div>`).join("");
-  $("hFull").innerHTML = r.map((p,i)=>`<div class="row"><span class="r">${i+1}</span><span class="n">${esc(p.name)}</span><span class="s">${p.score||0}</span></div>`).join("");
+  $("hPodium").innerHTML = order.filter(i=>r[i]).map(i=>`<div class="pod"><div class="nm">${esc(nm(r[i]))}</div><div class="sc">${r[i].score||0} pts</div><div class="blk" style="height:${h[order.indexOf(i)]}px;background:${col[order.indexOf(i)]}">${i+1}</div></div>`).join("");
+  $("hFull").innerHTML = r.map((p,i)=>`<div class="row"><span class="r">${i+1}</span><span class="n">${esc(nm(p))}</span><span class="s">${p.score||0}</span></div>`).join("");
+  confetti(6000);
  }
  $("btnFull").onclick = () => { const f=$("hFull"); f.style.display = f.style.display==="none"?"flex":"none"; };
 }
@@ -425,7 +453,7 @@ function host(){
 function player(){
  show("pJoin");
  if(params.get("code")) $("inCode").value = params.get("code");
- const savedCode = store.get("mc_code"), savedPid = store.get("mc_pid");
+ const savedCode = store.get("bc_code"), savedPid = store.get("bc_pid");
  if(savedCode && savedPid && (!params.get("code") || params.get("code")===savedCode)) listen(savedCode, savedPid);
 
  $("btnJoin").onclick = async () => {
@@ -438,19 +466,22 @@ function player(){
    const s = await get(ref(db, "games/"+code+"/state"));
    if(!s.exists()){ $("joinErr").textContent = "Game not found · اللعبة غير موجودة"; $("btnJoin").disabled=false; return; }
    const pRef = push(ref(db, `games/${code}/players`));
-   await set(pRef, { name: name.slice(0,24), score: 0, joined: serverTimestamp() });
-   store.set("mc_code", code); store.set("mc_pid", pRef.key); store.set("mc_name", name);
+   const e = EMO[Math.floor(Math.random()*EMO.length)];
+   await set(pRef, { name: name.slice(0,24), e, score: 0, joined: serverTimestamp() });
+   store.set("bc_e", e);
+   store.set("bc_code", code); store.set("bc_pid", pRef.key); store.set("bc_name", name);
    listen(code, pRef.key);
   }catch(e){ $("joinErr").textContent = "Could not join: " + e.message; $("btnJoin").disabled=false; }
  };
 
  function listen(code, pid){
   let g = {}, shownQ = null, tInt = null;
-  $("pHello").textContent = "You're in, " + (store.get("mc_name")||"") + "!";
+  $("pHello").textContent = "You're in, " + (store.get("bc_name")||"") + "!";
+  $("pAv").textContent = store.get("bc_e") || "✓";
   onValue(ref(db, "games/"+code), s => {
    g = s.val(); if(!g) return show("pJoin");
    const me = (g.players||{})[pid];
-   if(!me){ store.set("mc_pid",""); return show("pJoin"); }
+   if(!me){ store.set("bc_pid",""); return show("pJoin"); }
    const st = g.state;
    if(st === "lobby") show("pWait");
    else if(st === "question"){
@@ -462,6 +493,7 @@ function player(){
     clearInterval(tInt);
     const q = QS[g.q], mine = ((g.answers||{})[g.q]||{})[pid];
     const ok = mine && mine.a === q.c;
+    if(ok && !$("pResult").classList.contains("on")) confetti(1500);
     show("pResult");
     $("pResIcon").textContent = ok ? "🎉" : (mine ? "✗" : "⏰");
     $("pResTitle").textContent = ok ? "Correct!" : (mine ? "Not this time" : "Time's up");
@@ -472,7 +504,7 @@ function player(){
    }
    else if(st === "board"){ show("pResult"); }
    else if(st === "end"){
-    clearInterval(tInt); show("pEnd");
+    clearInterval(tInt); if(!$("pEnd").classList.contains("on")) confetti(5000); show("pEnd");
     const rank = rankOf(g, pid);
     $("pEndRank").textContent = `You finished #${rank} · المركز ${rank}`;
     $("pEndScore").textContent = `${me.score||0} points · نقطة`;
