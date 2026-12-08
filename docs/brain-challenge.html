@@ -103,6 +103,25 @@ input:focus{outline:none;border-color:var(--green)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .avatar{font-size:72px;text-align:center}
 .foot{position:relative;z-index:2;display:flex;justify-content:space-between;padding:10px 32px 18px;font-size:14px;letter-spacing:2px;color:#BFDCD4}
+
+/* fit host screens on one view */
+#hQ .qtop{margin-bottom:1.6vh}
+#hQ .qnum{width:7vh;height:7vh;font-size:3vh}
+#hQ .timer{width:9vh;height:9vh;font-size:4vh}
+#hQ .qtext{padding:2vh 28px;margin-bottom:1.8vh}
+#hQ .qtext .en{font-size:clamp(22px,4vh,40px)}
+#hQ .qtext .arq{font-size:clamp(18px,3vh,30px);margin-top:.6vh}
+#hQ .opts{gap:1.4vh}
+#hQ .opts .opt{min-height:8.5vh;font-size:clamp(18px,3vh,30px);padding:1.2vh 20px}
+#hQ .opts .opt small{font-size:clamp(14px,2.2vh,22px)}
+#hQ .opt .L{width:5vh;height:5vh;font-size:2.4vh}
+#hQ .explain{margin-top:1.4vh;padding:1.4vh 22px;font-size:clamp(16px,2.4vh,22px)}
+#hQ .ansbox{margin-top:1.2vh;min-height:0}
+#hQ .ctr{margin-top:1.2vh}
+.hostmode header{padding:1.4vh 32px}.hostmode header img.logo{height:4.5vh}
+.hostmode .foot{display:none}
+#hBoard .row{padding:1vh 22px;font-size:clamp(18px,3vh,26px)}
+#hBoard .board{gap:1vh}
 @media (max-width:900px){
  .tri{width:44vw}
  header{padding:16px 18px}header img.logo{height:34px}header .mw img{height:26px}
@@ -329,6 +348,7 @@ if (params.has("host")) host(); else player();
 
 /* ================= HOST ================= */
 function host(){
+ document.body.classList.add("hostmode");
  show("hStart");
  let code, g = null, timerInt = null, revealing = false;
  $("btnCreate").onclick = async () => {
