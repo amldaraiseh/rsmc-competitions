@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Mawhiba Challenge · تحدّي موهبة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{--teal:#0E6368;--deep:#0A4347;--ink:#12302F;--mint:#F3FAF7;--pill:#CFEEE0;--green:#47BA79;--cyan:#35C4EC;--yellow:#FED873;--purple:#7655A4;--orange:#F47C57;--muted:#4A6261;--line:#D5E3DF}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Tajawal,system-ui,sans-serif;background:var(--teal);color:#fff;-webkit-tap-highlight-color:transparent}
+.ar{direction:rtl;unicode-bidi:isolate}
+.wrap{min-height:100%;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.tri{position:absolute;top:0;right:0;width:min(34vw,420px);pointer-events:none;opacity:.95}
+header{display:flex;align-items:center;gap:18px;padding:22px 32px;position:relative;z-index:2}
+header img.logo{height:44px}
+header .mw{background:#fff;border-radius:12px;padding:6px 10px}
+header .mw img{height:34px;display:block}
+main{flex:1;display:flex;flex-direction:column;position:relative;z-index:2;padding:0 32px 28px}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+h1{font-weight:800;line-height:1.05}
+.kick{display:inline-block;background:var(--pill);color:var(--deep);font-weight:700;border-radius:40px;padding:8px 18px;font-size:15px;letter-spacing:.5px}
+.card{background:#fff;color:var(--ink);border-radius:22px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.btn{font-family:inherit;border:0;border-radius:40px;padding:14px 30px;font-size:20px;font-weight:800;cursor:pointer;background:var(--yellow);color:var(--deep)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+input{font-family:inherit;font-size:22px;padding:14px 18px;border-radius:14px;border:2px solid var(--line);width:100%;color:var(--ink);text-align:center;font-weight:700}
+input:focus{outline:none;border-color:var(--green)}
+.err{color:var(--orange);font-weight:700;min-height:24px;margin-top:8px;text-align:center}
+.opt{border-radius:18px;color:#fff;font-weight:800;display:flex;align-items:center;gap:14px;padding:18px 22px;border:0;font-family:inherit;text-align:left;cursor:pointer;position:relative}
+.opt .L{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:22px}
+.opt .t{display:flex;flex-direction:column;gap:2px}
+.opt .t small{font-weight:500;opacity:.9}
+.o0{background:var(--cyan);color:var(--deep)}.o1{background:var(--green)}.o2{background:var(--purple)}.o3{background:var(--orange)}
+.o0 .L{background:rgba(10,67,71,.15)}
+.dim{opacity:.28}
+.right{outline:5px solid var(--yellow);outline-offset:3px}
+/* HOST */
+.lobby{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;flex:1;align-items:center}
+.joinbox{padding:30px;text-align:center}
+.joinbox .code{font-size:86px;font-weight:800;color:var(--deep);letter-spacing:10px;line-height:1}
+.joinbox .url{font-size:20px;font-weight:700;color:var(--teal);margin:10px 0 16px;word-break:break-all}
+#qr{display:flex;justify-content:center}
+#qr img{width:260px;height:260px;image-rendering:pixelated}
+.names{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;max-height:42vh;overflow:auto}
+.chip{background:#fff;color:var(--deep);border-radius:30px;padding:8px 16px;font-weight:700;font-size:18px;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.count{font-size:22px;font-weight:700;margin-top:18px;color:var(--pill)}
+.qtop{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.qnum{background:var(--orange);border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.lvl{background:var(--pill);color:var(--deep);border-radius:30px;padding:8px 16px;font-weight:700}
+.timer{margin-left:auto;width:96px;height:96px;border-radius:50%;background:#fff;color:var(--deep);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800}
+.qtext{padding:26px 32px;margin-bottom:20px}
+.qtext .en{font-size:40px;font-weight:800;color:var(--deep);line-height:1.15}
+.qtext .arq{font-size:30px;font-weight:700;color:var(--teal);margin-top:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.opts .opt{font-size:30px;min-height:96px;cursor:default}
+.opts .opt small{font-size:22px}
+.bar{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:800}
+.answered{margin-top:16px;font-size:22px;font-weight:700;color:var(--pill)}
+.explain{margin-top:16px;padding:18px 24px;font-size:22px;font-weight:500}
+.explain b{color:var(--teal)}
+.board{display:flex;flex-direction:column;gap:12px;max-width:900px;width:100%;margin:10px auto 0}
+.row{display:flex;align-items:center;gap:16px;background:#fff;color:var(--ink);border-radius:16px;padding:14px 22px;font-size:26px;font-weight:700;animation:pop .4s ease}
+.row .r{width:44px;height:44px;border-radius:50%;background:var(--pill);color:var(--deep);display:flex;align-items:center;justify-content:center;font-weight:800}
+.row .n{flex:1}
+.row .s{font-weight:800;color:var(--teal)}
+.row .plus{font-size:18px;color:var(--green);font-weight:700;margin-right:10px}
+.row.g1 .r{background:var(--yellow)}.row.g2 .r{background:#E3E8E7}.row.g3 .r{background:#F6C3A9}
+.ctr{display:flex;justify-content:center;gap:14px;margin-top:22px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:20px;margin-top:30px}
+.pod{width:230px;text-align:center}
+.pod .nm{font-size:26px;font-weight:800;margin-bottom:10px}
+.pod .sc{font-size:20px;color:var(--pill);margin-bottom:10px}
+.pod .blk{border-radius:18px 18px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;font-size:54px;font-weight:800;color:var(--deep)}
+/* PLAYER */
+.pl{max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;flex:1;justify-content:center}
+.pl .card{padding:26px}
+.pl h2{font-size:26px;font-weight:800;color:var(--deep)}
+.pl .sub{color:var(--muted);font-weight:500;margin-top:4px}
+.pl label{display:block;font-weight:700;color:var(--deep);margin:16px 0 6px}
+.pl .opts{grid-template-columns:1fr;gap:12px}
+.pl .opts .opt{font-size:22px;min-height:72px;cursor:pointer}
+.pl .opts .opt small{font-size:17px}
+.pq{font-size:22px;font-weight:800;color:var(--deep)}
+.pqa{font-size:18px;font-weight:700;color:var(--teal);margin-top:4px}
+.big{font-size:64px;text-align:center}
+.status{text-align:center}
+.status h2{font-size:30px;color:#fff}
+.status p{font-size:20px;color:var(--pill);margin-top:8px}
+.pts{font-size:44px;font-weight:800;color:var(--yellow);text-align:center}
+.foot{position:relative;z-index:2;display:flex;justify-content:space-between;padding:10px 32px 18px;font-size:14px;letter-spacing:2px;color:#BFDCD4}
+@media (max-width:900px){
+ .tri{width:44vw}
+ header{padding:16px 18px}header img.logo{height:34px}header .mw img{height:26px}
+ main{padding:0 16px 16px}
+ .lobby{grid-template-columns:1fr}
+ .foot{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <img class="tri" src="../img/live-tri.png" alt="">
+ <header>
+  <img class="logo" src="../img/logo_white.svg" alt="Riyadh Schools">
+  <div class="mw"><img src="../img/mawhiba-h.png" alt="Mawhiba"></div>
+ </header>
+ <main>
+  <!-- ============ PLAYER ============ -->
+  <section class="screen" id="pJoin">
+   <div class="pl">
+    <div><span class="kick">MAWHIBA CHALLENGE · <span class="ar">تحدّي موهبة</span></span></div>
+    <div class="card">
+     <h2>Join the challenge</h2>
+     <div class="sub ar">انضموا إلى التحدّي</div>
+     <label>Game code · <span class="ar">رمز اللعبة</span></label>
+     <input id="inCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
+     <label>Your name · <span class="ar">اسمك</span></label>
+     <input id="inName" maxlength="24" placeholder="e.g. Ms. Sara" autocomplete="off">
+     <div class="err" id="joinErr"></div>
+     <button class="btn" id="btnJoin" style="width:100%;margin-top:6px">Join · <span class="ar">انضمام</span></button>
+    </div>
+   </div>
+  </section>
+
+  <section class="screen" id="pWait">
+   <div class="pl status">
+    <div class="big">✓</div>
+    <h2 id="pHello">You're in!</h2>
+    <p>Look at the main screen — the challenge starts soon</p>
+    <p class="ar">انظروا إلى الشاشة… سيبدأ التحدّي قريبًا</p>
+   </div>
+  </section>
+
+  <section class="screen" id="pQ">
+   <div class="pl" style="justify-content:flex-start;padding-top:6px">
+    <div style="display:flex;align-items:center;gap:10px">
+     <span class="kick" id="pQn">Q1 / 5</span>
+     <span class="kick" id="pTime" style="margin-left:auto;background:var(--yellow)">20</span>
+    </div>
+    <div class="card" style="padding:18px 20px">
+     <div class="pq" id="pQen"></div>
+     <div class="pqa ar" id="pQar"></div>
+    </div>
+    <div class="opts" id="pOpts"></div>
+   </div>
+  </section>
+
+  <section class="screen" id="pLocked">
+   <div class="pl status">
+    <div class="big">⏳</div>
+    <h2>Answer locked!</h2>
+    <p>Waiting for everyone…</p>
+    <p class="ar">تم تسجيل إجابتك… بانتظار البقية</p>
+   </div>
+  </section>
+
+  <section class="screen" id="pResult">
+   <div class="pl status">
+    <div class="big" id="pResIcon"></div>
+    <h2 id="pResTitle"></h2>
+    <p class="ar" id="pResAr"></p>
+    <div class="pts" id="pResPts"></div>
+    <p id="pResTotal"></p>
+   </div>
+  </section>
+
+  <section class="screen" id="pEnd">
+   <div class="pl status">
+    <div class="big">🏆</div>
+    <h2 id="pEndRank"></h2>
+    <p id="pEndScore"></p>
+    <p style="margin-top:20px">Thank you for playing!</p>
+    <p class="ar">شكرًا لمشاركتكم!</p>
+   </div>
+  </section>
+
+  <!-- ============ HOST ============ -->
+  <section class="screen" id="hStart">
+   <div style="max-width:760px;margin:auto 0">
+    <span class="kick">MAWHIBA CHALLENGE · <span class="ar">تحدّي موهبة</span></span>
+    <h1 style="font-size:64px;margin-top:18px">Can you beat a Grade 3 student?</h1>
+    <div class="ar" style="font-size:34px;font-weight:700;color:var(--yellow);margin-top:10px">هل تتفوقون على طالب في الصف الثالث؟</div>
+    <p style="font-size:22px;color:var(--pill);margin-top:16px">5 questions · 20 seconds each · points for speed</p>
+    <div class="ctr" style="justify-content:flex-start;margin-top:30px">
+     <button class="btn" id="btnCreate">Open the game room</button>
+    </div>
+    <div class="err" id="hostErr" style="text-align:left"></div>
+   </div>
+  </section>
+
+  <section class="screen" id="hLobby">
+   <div class="lobby">
+    <div>
+     <span class="kick">MAWHIBA CHALLENGE · <span class="ar">تحدّي موهبة</span></span>
+     <h1 style="font-size:56px;margin-top:16px">Scan. Join. Play.</h1>
+     <div class="ar" style="font-size:30px;font-weight:700;color:var(--yellow);margin-top:6px">امسحوا الرمز وانضموا</div>
+     <div class="count" id="hCount">Waiting for players…</div>
+     <div class="names" id="hNames"></div>
+     <div class="ctr" style="justify-content:flex-start">
+      <button class="btn" id="btnStart" disabled>Start · <span class="ar">ابدأ</span></button>
+     </div>
+    </div>
+    <div class="card joinbox">
+     <div style="font-weight:700;color:var(--muted);letter-spacing:2px">GAME CODE · <span class="ar">رمز اللعبة</span></div>
+     <div class="code" id="hCode">----</div>
+     <div class="url" id="hUrl"></div>
+     <div id="qr"></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="screen" id="hQ">
+   <div class="qtop">
+    <div class="qnum" id="hQn">Q1</div>
+    <div class="lvl" id="hLvl"></div>
+    <div class="timer" id="hTime">20</div>
+   </div>
+   <div class="card qtext">
+    <div class="en" id="hQen"></div>
+    <div class="arq ar" id="hQar"></div>
+   </div>
+   <div class="opts" id="hOpts"></div>
+   <div style="display:flex;align-items:center;margin-top:16px">
+    <div class="answered" id="hAns" style="margin-top:0">0 answers</div>
+    <button class="btn ghost" id="btnSkip" style="margin-left:auto;font-size:16px;padding:10px 20px">Show answer now ›</button>
+   </div>
+   <div class="card explain" id="hExplain" style="display:none"></div>
+   <div class="ctr" id="hRevealCtr" style="display:none;justify-content:flex-end">
+    <button class="btn" id="btnBoard">Leaderboard ›</button>
+   </div>
+  </section>
+
+  <section class="screen" id="hBoard">
+   <div style="text-align:center">
+    <span class="kick">LEADERBOARD · <span class="ar">لوحة الصدارة</span></span>
+    <h1 style="font-size:46px;margin-top:12px" id="hBoardTitle">After question 1</h1>
+   </div>
+   <div class="board" id="hBoardList"></div>
+   <div class="ctr"><button class="btn" id="btnNext">Next question ›</button></div>
+  </section>
+
+  <section class="screen" id="hEnd">
+   <div style="text-align:center">
+    <span class="kick">WINNERS · <span class="ar">الفائزون</span></span>
+    <h1 style="font-size:56px;margin-top:12px">You just thought like a Mawhiba student</h1>
+    <div class="ar" style="font-size:30px;font-weight:700;color:var(--yellow);margin-top:6px">لقد فكّرتم للتو كطالبٍ في مقياس موهبة</div>
+   </div>
+   <div class="podium" id="hPodium"></div>
+   <div class="ctr"><button class="btn ghost" id="btnFull">Full results</button></div>
+   <div class="board" id="hFull" style="display:none"></div>
+  </section>
+ </main>
+ <div class="foot"><span>RIYADH SCHOOLS · MISK CITY</span><span class="ar" style="letter-spacing:0">مدارس الرياض – مدينة مسك</span></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, get, update, push, onValue, off, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = { projectId:"rsmc-mawhiba-quiz", databaseURL:"https://rsmc-mawhiba-quiz-default-rtdb.europe-west1.firebasedatabase.app", appId:"1:1024455097770:web:730aa2942df230ea93bfd3" };
+
+const QS = [
+ {lvl:"Level 1 · Grades 3–5 · Verbal", en:"Day : week , Month : ?", ar:"يوم : أسبوع ، شهر : ؟",
+  o:[["year","سنة"],["hour","ساعة"],["day","يوم"],["minute","دقيقة"]], c:0,
+  ex:"<b>year</b> — a week is made of days; a year is made of months. <span class='ar'>الأسبوع من أيام، والسنة من شهور.</span>"},
+ {lvl:"Level 1 · Grades 3–5 · Math", en:"How many numbers from 1 to 30 contain the digit 2?", ar:"كم عددًا من 1 إلى 30 يحتوي على الرقم 2؟",
+  o:[["13",""],["10",""],["12",""],["11",""]], c:2,
+  ex:"<b>12</b> — 2, 12, then 20–29 (10 numbers). 22 counts once! <span class='ar'>2، 12، ثم من 20 إلى 29.</span>"},
+ {lvl:"Level 2 · Grades 6–8 · Verbal", en:"What comes next: Sunday, Tuesday, Thursday, ?", ar:"ما التالي: الأحد، الثلاثاء، الخميس، ؟",
+  o:[["Wednesday","الأربعاء"],["Friday","الجمعة"],["Monday","الاثنين"],["Saturday","السبت"]], c:3,
+  ex:"<b>Saturday</b> — skip one day each time. <span class='ar'>نقفز يومًا في كل مرة.</span>"},
+ {lvl:"Level 2 · Grades 6–8 · Math", en:"What comes next: 2, 6, 12, 20, ?", ar:"ما العدد التالي: 2، 6، 12، 20، ؟",
+  o:[["30",""],["24",""],["32",""],["28",""]], c:0,
+  ex:"<b>30</b> — differences 4, 6, 8, then 10 (or 5 × 6). <span class='ar'>الفروق 4، 6، 8، ثم 10.</span>"},
+ {lvl:"Level 3 · Grades 9–10 · Science", en:"An object of mass 120 g and volume 150 cm³ is put in water. What happens?", ar:"جسم كتلته 120 غ وحجمه 150 سم³ وُضع في الماء. ماذا يحدث؟",
+  o:[["it hangs in the middle","يبقى معلّقًا في المنتصف"],["it floats","يطفو"],["it dissolves","يذوب"],["it sinks","يغوص"]], c:1,
+  ex:"<b>it floats</b> — density = 120 ÷ 150 = 0.8 g/cm³, less than water. <span class='ar'>كثافته أقل من الماء.</span>"}
+];
+const T = 20; // seconds per question
+const L = ["A","B","C","D"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); }
+const store = { get(k){ try{return sessionStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{sessionStorage.setItem(k,v)}catch(e){} } };
+
+if(!firebaseConfig){ document.body.innerHTML = "<p style='padding:40px;font-size:22px'>Game is being set up…</p>"; throw new Error("no config"); }
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+let offset = 0;
+onValue(ref(db, ".info/serverTimeOffset"), s => { offset = s.val() || 0; });
+const now = () => Date.now() + offset;
+
+function optHTML(q, i, extra=""){
+ const [en, ar] = q.o[i];
+ return `<button class="opt o${i} ${extra}" data-i="${i}"><span class="L">${L[i]}</span><span class="t"><span>${esc(en)}</span>${ar?`<small class="ar">${esc(ar)}</small>`:""}</span></button>`;
+}
+
+const params = new URLSearchParams(location.search);
+if (params.has("host")) host(); else player();
+
+/* ================= HOST ================= */
+function host(){
+ show("hStart");
+ let code, g = null, timerInt = null, revealing = false;
+ $("btnCreate").onclick = async () => {
+  $("btnCreate").disabled = true;
+  try{
+   for(let k=0;k<20;k++){
+    const c = String(1000 + Math.floor(Math.random()*9000));
+    const s = await get(ref(db, "games/"+c));
+    if(!s.exists() || (now() - (s.val().created||0)) > 6*3600e3){ code = c; break; }
+   }
+   await set(ref(db, "games/"+code), { state:"lobby", q:-1, created: serverTimestamp() });
+  }catch(e){ $("hostErr").textContent = "Could not open the room: " + e.message; $("btnCreate").disabled=false; return; }
+  lobby();
+ };
+
+ function lobby(){
+  show("hLobby");
+  $("hCode").textContent = code;
+  const join = location.origin + location.pathname + "?code=" + code;
+  $("hUrl").textContent = join.replace(/^https?:\/\//,"");
+  const qr = qrcode(0, "M"); qr.addData(join); qr.make();
+  $("qr").innerHTML = qr.createImgTag(8, 8);
+  onValue(ref(db, "games/"+code), s => { g = s.val() || {}; render(); });
+ }
+
+ function players(){ return Object.entries(g.players||{}).map(([id,p])=>({id, ...p})); }
+ function ranked(){ return players().sort((a,b)=>(b.score||0)-(a.score||0) || (a.name||"").localeCompare(b.name||"")); }
+
+ let lastState = null, lastQ = null;
+ function render(){
+  if(g.state === "lobby"){
+   const ps = players();
+   $("hCount").textContent = ps.length ? `${ps.length} player${ps.length>1?"s":""} joined · انضم ${ps.length}` : "Waiting for players… · بانتظار المشاركين";
+   const box = $("hNames"); const have = new Set([...box.children].map(c=>c.dataset.id));
+   ps.forEach(p => { if(!have.has(p.id)){ const d=document.createElement("span"); d.className="chip"; d.dataset.id=p.id; d.textContent=p.name; box.appendChild(d);} });
+   [...box.children].forEach(c => { if(!ps.find(p=>p.id===c.dataset.id)) c.remove(); });
+   $("btnStart").disabled = ps.length === 0;
+  }
+  if(g.state === "question"){
+   if(lastState!=="question" || lastQ!==g.q) drawQuestion();
+   const n = Object.keys((g.answers||{})[g.q]||{}).length, tot = players().length;
+   $("hAns").textContent = `${n} / ${tot} answered · أجاب ${n}`;
+   if(tot>0 && n>=tot) reveal();
+  }
+  lastState = g.state; lastQ = g.q;
+ }
+
+ $("btnStart").onclick = () => goQ(0);
+ function goQ(i){
+  revealing = false;
+  update(ref(db, "games/"+code), { state:"question", q:i, qStart: serverTimestamp() });
+ }
+
+ function drawQuestion(){
+  const q = QS[g.q];
+  show("hQ");
+  $("hQn").textContent = "Q" + (g.q+1);
+  $("hLvl").textContent = q.lvl + "  ·  " + (g.q+1) + " / " + QS.length;
+  $("hQen").textContent = q.en; $("hQar").textContent = q.ar;
+  $("hOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i)).join("");
+  $("hExplain").style.display = "none"; $("hRevealCtr").style.display = "none"; $("btnSkip").style.display = "";
+  clearInterval(timerInt);
+  timerInt = setInterval(() => {
+   const left = Math.max(0, Math.ceil(T - (now() - (g.qStart||now()))/1000));
+   $("hTime").textContent = left;
+   if(left <= 0) reveal();
+  }, 200);
+ }
+
+ $("btnSkip").onclick = () => reveal();
+
+ async function reveal(){
+  if(revealing || g.state!=="question") return;
+  revealing = true; clearInterval(timerInt);
+  const qi = g.q, q = QS[qi];
+  const snap = await get(ref(db, `games/${code}/answers/${qi}`));
+  const ans = snap.val() || {};
+  const counts = [0,0,0,0]; const upd = {};
+  const ps = g.players || {};
+  for(const [pid, p] of Object.entries(ps)){
+   const a = ans[pid]; let pts = 0;
+   if(a && typeof a.a === "number"){ counts[a.a]++; if(a.a === q.c){ const el = Math.min(T, Math.max(0, ((a.t||0) - (g.qStart||0))/1000)); pts = Math.round(1000 - 500*el/T); } }
+   upd[`players/${pid}/score`] = (p.score||0) + pts;
+   upd[`players/${pid}/last`] = pts;
+   upd[`players/${pid}/lastQ`] = qi;
+  }
+  upd.state = "reveal";
+  await update(ref(db, "games/"+code), upd);
+  const tot = counts.reduce((a,b)=>a+b,0) || 1;
+  $("hOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i, i===q.c?"right":"dim")).join("");
+  [...$("hOpts").children].forEach((b,i)=>{ const s=document.createElement("span"); s.className="bar"; s.textContent=counts[i]; b.appendChild(s); });
+  $("hTime").textContent = "✓";
+  $("hExplain").innerHTML = q.ex; $("hExplain").style.display = "";
+  $("btnSkip").style.display = "none"; $("hRevealCtr").style.display = "flex";
+  $("btnBoard").textContent = qi === QS.length-1 ? "Final results ›" : "Leaderboard ›";
+ }
+
+ $("btnBoard").onclick = async () => {
+  if(g.q === QS.length-1){ await update(ref(db,"games/"+code),{state:"end"}); return finale(); }
+  await update(ref(db,"games/"+code),{state:"board"});
+  show("hBoard");
+  $("hBoardTitle").textContent = `After question ${g.q+1} · بعد السؤال ${g.q+1}`;
+  $("hBoardList").innerHTML = ranked().slice(0,5).map((p,i)=>`<div class="row g${i+1}"><span class="r">${i+1}</span><span class="n">${esc(p.name)}</span>${p.last?`<span class="plus">+${p.last}</span>`:""}<span class="s">${p.score||0}</span></div>`).join("");
+ };
+ $("btnNext").onclick = () => goQ(g.q+1);
+
+ function finale(){
+  show("hEnd");
+  const r = ranked(); const order = [1,0,2]; const h = [190,250,150]; const col=["#E3E8E7","#FED873","#F6C3A9"];
+  $("hPodium").innerHTML = order.filter(i=>r[i]).map(i=>`<div class="pod"><div class="nm">${esc(r[i].name)}</div><div class="sc">${r[i].score||0} pts</div><div class="blk" style="height:${h[order.indexOf(i)]}px;background:${col[order.indexOf(i)]}">${i+1}</div></div>`).join("");
+  $("hFull").innerHTML = r.map((p,i)=>`<div class="row"><span class="r">${i+1}</span><span class="n">${esc(p.name)}</span><span class="s">${p.score||0}</span></div>`).join("");
+ }
+ $("btnFull").onclick = () => { const f=$("hFull"); f.style.display = f.style.display==="none"?"flex":"none"; };
+}
+
+/* ================= PLAYER ================= */
+function player(){
+ show("pJoin");
+ if(params.get("code")) $("inCode").value = params.get("code");
+ const savedCode = store.get("mc_code"), savedPid = store.get("mc_pid");
+ if(savedCode && savedPid && (!params.get("code") || params.get("code")===savedCode)) listen(savedCode, savedPid);
+
+ $("btnJoin").onclick = async () => {
+  const code = $("inCode").value.trim(), name = $("inName").value.trim();
+  $("joinErr").textContent = "";
+  if(!/^\d{4}$/.test(code)) return $("joinErr").textContent = "Enter the 4-digit code · أدخلوا الرمز المكوّن من 4 أرقام";
+  if(!name) return $("joinErr").textContent = "Enter your name · أدخلوا اسمكم";
+  $("btnJoin").disabled = true;
+  try{
+   const s = await get(ref(db, "games/"+code+"/state"));
+   if(!s.exists()){ $("joinErr").textContent = "Game not found · اللعبة غير موجودة"; $("btnJoin").disabled=false; return; }
+   const pRef = push(ref(db, `games/${code}/players`));
+   await set(pRef, { name: name.slice(0,24), score: 0, joined: serverTimestamp() });
+   store.set("mc_code", code); store.set("mc_pid", pRef.key); store.set("mc_name", name);
+   listen(code, pRef.key);
+  }catch(e){ $("joinErr").textContent = "Could not join: " + e.message; $("btnJoin").disabled=false; }
+ };
+
+ function listen(code, pid){
+  let g = {}, shownQ = null, tInt = null;
+  $("pHello").textContent = "You're in, " + (store.get("mc_name")||"") + "!";
+  onValue(ref(db, "games/"+code), s => {
+   g = s.val(); if(!g) return show("pJoin");
+   const me = (g.players||{})[pid];
+   if(!me){ store.set("mc_pid",""); return show("pJoin"); }
+   const st = g.state;
+   if(st === "lobby") show("pWait");
+   else if(st === "question"){
+    const mine = ((g.answers||{})[g.q]||{})[pid];
+    if(mine) { show("pLocked"); clearInterval(tInt); }
+    else if(shownQ !== g.q || !$("pQ").classList.contains("on")) drawQ();
+   }
+   else if(st === "reveal"){
+    clearInterval(tInt);
+    const q = QS[g.q], mine = ((g.answers||{})[g.q]||{})[pid];
+    const ok = mine && mine.a === q.c;
+    show("pResult");
+    $("pResIcon").textContent = ok ? "🎉" : (mine ? "✗" : "⏰");
+    $("pResTitle").textContent = ok ? "Correct!" : (mine ? "Not this time" : "Time's up");
+    $("pResAr").textContent = ok ? "إجابة صحيحة!" : (mine ? "ليست هذه المرة" : "انتهى الوقت");
+    $("pResPts").textContent = me.lastQ === g.q && me.last ? "+" + me.last : "";
+    const rank = rankOf(g, pid);
+    $("pResTotal").textContent = `Score ${me.score||0} · Rank ${rank} of ${Object.keys(g.players).length}`;
+   }
+   else if(st === "board"){ show("pResult"); }
+   else if(st === "end"){
+    clearInterval(tInt); show("pEnd");
+    const rank = rankOf(g, pid);
+    $("pEndRank").textContent = `You finished #${rank} · المركز ${rank}`;
+    $("pEndScore").textContent = `${me.score||0} points · نقطة`;
+   }
+  });
+
+  function drawQ(){
+   shownQ = g.q; const q = QS[g.q];
+   show("pQ");
+   $("pQn").textContent = `Q${g.q+1} / ${QS.length}`;
+   $("pQen").textContent = q.en; $("pQar").textContent = q.ar;
+   $("pOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i)).join("");
+   [...$("pOpts").children].forEach(b => b.onclick = async () => {
+    [...$("pOpts").children].forEach(x=>x.disabled=true);
+    const i = +b.dataset.i;
+    try{ await set(ref(db, `games/${code}/answers/${g.q}/${pid}`), { a:i, t: serverTimestamp() }); }
+    catch(e){ [...$("pOpts").children].forEach(x=>x.disabled=false); }
+   });
+   clearInterval(tInt);
+   tInt = setInterval(() => {
+    const left = Math.max(0, Math.ceil(T - (now() - (g.qStart||now()))/1000));
+    $("pTime").textContent = left;
+    if(left<=0){ clearInterval(tInt); [...$("pOpts").children].forEach(x=>x.disabled=true); }
+   }, 250);
+  }
+ }
+ function rankOf(g, pid){
+  const r = Object.entries(g.players||{}).sort((a,b)=>(b[1].score||0)-(a[1].score||0));
+  return r.findIndex(([id])=>id===pid) + 1;
+ }
+}
+</script>
+</body>
+</html>
