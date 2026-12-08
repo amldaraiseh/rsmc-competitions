@@ -257,7 +257,7 @@ input:focus{outline:none;border-color:var(--green)}
    <div class="ansbox" id="hAnsList"></div>
    <div style="display:flex;align-items:center;margin-top:12px">
     <div class="answered" id="hAns" style="margin-top:0">0 answers</div>
-    <button class="btn ghost" id="btnSkip" style="margin-left:auto;font-size:16px;padding:10px 20px">Show answer now ›</button>
+    <button class="btn" id="btnSkip" style="margin-left:auto;font-size:18px;padding:12px 26px">Show answer · <span class="ar">أظهر الإجابة</span> ›</button>
    </div>
    <div class="card explain" id="hExplain" style="display:none"></div>
    <div class="ansbox" id="hRight"></div>
@@ -395,7 +395,7 @@ function host(){
    $("hAns").textContent = `${n} / ${tot} answered · أجاب ${n}`;
    const box = $("hAnsList"); const have = new Set([...box.children].map(c=>c.dataset.id));
    Object.entries(aq).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).forEach(([pid],k)=>{ if(!have.has(pid) && (g.players||{})[pid]){ const d=document.createElement("span"); d.className="chip"+(box.children.length===0?" first":""); d.dataset.id=pid; d.textContent=(box.children.length===0?"⚡ ":"")+nm(g.players[pid]); box.appendChild(d);} });
-   if(tot>0 && n>=tot) reveal();
+   if(tot>0 && n>=tot) $("hAns").textContent = `Everyone answered! ✓ · أجاب الجميع`;
   }
   lastState = g.state; lastQ = g.q;
  }
@@ -419,7 +419,7 @@ function host(){
    const left = Math.max(0, Math.ceil(T - (now() - (g.qStart||now()))/1000));
    $("hTime").textContent = left;
    $("hTime").classList.toggle("hurry", left<=5 && left>0);
-   if(left <= 0) reveal();
+   if(left <= 0){ clearInterval(timerInt); $("hTime").textContent = "⏰"; $("hAns").textContent += "  ·  Time's up! · انتهى الوقت"; }
   }, 200);
  }
 
@@ -436,7 +436,7 @@ function host(){
   const prevRank = {}; Object.entries(ps).sort((a,b)=>(b[1].score||0)-(a[1].score||0)).forEach(([id],k)=>prevRank[id]=k+1);
   for(const [pid, p] of Object.entries(ps)){
    const a = ans[pid]; let pts = 0;
-   if(a && typeof a.a === "number"){ counts[a.a]++; if(a.a === q.c){ const el = Math.min(T, Math.max(0, ((a.t||0) - (g.qStart||0))/1000)); pts = Math.round(1000 - 500*el/T); rights.push({p, pts}); } }
+   if(a && typeof a.a === "number"){ counts[a.a]++; if(a.a === q.c && ((a.t||0) - (g.qStart||0)) <= (T+1.5)*1000){ const el = Math.min(T, Math.max(0, ((a.t||0) - (g.qStart||0))/1000)); pts = Math.round(1000 - 500*el/T); rights.push({p, pts}); } }
    const streak = pts ? (p.streak||0)+1 : 0; const bonus = streak>=2 ? Math.min(300, 100*(streak-1)) : 0;
    if(pts){ pts += bonus; const rr = rights[rights.length-1]; rr.pts = pts; rr.streak = streak; }
    upd[`players/${pid}/streak`] = streak;
