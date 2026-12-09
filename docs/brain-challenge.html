@@ -341,7 +341,7 @@ const QS_P = [
 ];
 const SET = new URLSearchParams(location.search).get("set") === "parents" ? "parents" : "teachers";
 const QS = SET === "parents" ? QS_P : QS_T;
-const T = 20; // seconds per question
+const T = SET === "parents" ? 30 : 20; // seconds per question
 const L = ["A","B","C","D"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -386,6 +386,7 @@ function host(){
  document.body.classList.add("hostmode");
  if(SET==="parents"){
   const h=document.querySelector("#hStart h1"); h.textContent = "هل أنتم مستعدون؟"; h.style.direction="rtl"; h.style.textAlign="left";
+  const ps=document.querySelectorAll("#hStart p"); if(ps[0]) ps[0].textContent = `${QS.length} questions · ${T} seconds each · faster = more points`; if(ps[1]) ps[1].textContent = `${QS.length} أسئلة · ${T} ثانية لكل سؤال · الأسرع يحصد نقاطًا أكثر`;
  }
  show("hStart");
  let code, g = null, timerInt = null, revealing = false;
