@@ -112,6 +112,12 @@ body.parents .explain .en2{display:inline;margin-left:8px;color:var(--muted)}
 .pimg{display:block;max-width:100%;max-height:150px;margin:10px auto 0;border-radius:10px}
 body.parents .pq{direction:rtl;text-align:right}
 body.parents .pqa{direction:ltr;text-align:left;font-size:14px;color:var(--muted)}
+.opt{overflow:hidden}
+.opt .fill{position:absolute;top:0;bottom:0;left:0;width:0;background:rgba(255,255,255,.28);transition:width 1.2s ease;z-index:0;border-radius:inherit}
+.opt > *:not(.fill){position:relative;z-index:1}
+.opt .bar{position:absolute;right:18px;top:50%;transform:translateY(-50%);text-align:right;line-height:1}
+.opt .bar small{display:block;font-size:.5em;font-weight:600;opacity:.85;margin-top:4px}
+body.parents .opt .bar{right:auto;left:18px;text-align:left}
 .foot{position:relative;z-index:2;display:flex;justify-content:space-between;padding:10px 32px 18px;font-size:14px;letter-spacing:2px;color:#BFDCD4}
 
 /* fit host screens on one view */
@@ -489,7 +495,10 @@ function host(){
   await update(ref(db, "games/"+code), upd);
   const tot = counts.reduce((a,b)=>a+b,0) || 1;
   $("hOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i, q.c==null ? "" : (i===q.c?"right":"dim"))).join("");
-  [...$("hOpts").children].forEach((b,i)=>{ const s=document.createElement("span"); s.className="bar"; s.textContent=counts[i]; b.appendChild(s); });
+  const totAns = counts.reduce((a,b)=>a+b,0);
+  [...$("hOpts").children].forEach((b,i)=>{ const pct = totAns ? Math.round(100*counts[i]/totAns) : 0;
+   const f=document.createElement("span"); f.className="fill"; b.prepend(f); requestAnimationFrame(()=>{ f.style.width = pct+"%"; });
+   const s=document.createElement("span"); s.className="bar"; s.innerHTML = `${pct}%<small>${counts[i]} · ${counts[i]===1?"answer":"answers"}</small>`; b.appendChild(s); });
   $("hTime").textContent = "✓"; $("hTime").classList.remove("hurry"); $("hAnsList").innerHTML = "";
   rights.sort((a,b)=>b.pts-a.pts);
   $("hRight").innerHTML = rights.length ? `<span class="chip" style="background:var(--green);color:#fff">✓ Got it right · أجابوا صح</span>` + rights.map(r=>`<span class="chip">${esc(nm(r.p))}${r.streak>=2?` 🔥${r.streak}`:""}<span class="pp">+${r.pts}</span></span>`).join("") : `<span class="chip" style="background:var(--orange);color:#fff">Nobody got this one! · لم يُجب أحد بشكل صحيح</span>`;
