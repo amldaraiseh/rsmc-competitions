@@ -102,6 +102,16 @@ input:focus{outline:none;border-color:var(--green)}
 @keyframes pulse{to{transform:scale(1.08)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .avatar{font-size:72px;text-align:center}
+body.parents .qtext .en{direction:rtl;text-align:right;font-family:Tajawal}
+body.parents .qtext .arq{direction:ltr;text-align:left;font-size:clamp(14px,2.2vh,22px);color:var(--muted);font-weight:500}
+body.parents .opt .t{flex:1}
+body.parents .opt .t .ar{display:block;text-align:right}
+.en2{direction:ltr;display:block;font-weight:500;opacity:.85}
+body.parents .explain .en2{display:inline;margin-left:8px;color:var(--muted)}
+.qimg{display:block;max-height:22vh;max-width:100%;margin:1.2vh auto 0;border-radius:12px}
+.pimg{display:block;max-width:100%;max-height:150px;margin:10px auto 0;border-radius:10px}
+body.parents .pq{direction:rtl;text-align:right}
+body.parents .pqa{direction:ltr;text-align:left;font-size:14px;color:var(--muted)}
 .foot{position:relative;z-index:2;display:flex;justify-content:space-between;padding:10px 32px 18px;font-size:14px;letter-spacing:2px;color:#BFDCD4}
 
 /* fit host screens on one view */
@@ -174,6 +184,7 @@ input:focus{outline:none;border-color:var(--green)}
     <div class="card" style="padding:18px 20px">
      <div class="pq" id="pQen"></div>
      <div class="pqa ar" id="pQar"></div>
+     <img class="pimg" id="pQimg" alt="" style="display:none">
     </div>
     <div class="opts" id="pOpts"></div>
    </div>
@@ -252,6 +263,7 @@ input:focus{outline:none;border-color:var(--green)}
    <div class="card qtext">
     <div class="en" id="hQen"></div>
     <div class="arq ar" id="hQar"></div>
+    <img class="qimg" id="hQimg" alt="" style="display:none">
    </div>
    <div class="opts" id="hOpts"></div>
    <div class="ansbox" id="hAnsList"></div>
@@ -296,7 +308,7 @@ import { getDatabase, ref, set, get, update, push, onValue, off, serverTimestamp
 
 const firebaseConfig = { projectId:"rsmc-mawhiba-quiz", databaseURL:"https://rsmc-mawhiba-quiz-default-rtdb.europe-west1.firebasedatabase.app", appId:"1:1024455097770:web:730aa2942df230ea93bfd3" };
 
-const QS = [
+const QS_T = [
  {lvl:"Verbal", en:"Day : week , Month : ?", ar:"يوم : أسبوع ، شهر : ؟",
   o:[["year","سنة"],["hour","ساعة"],["day","يوم"],["minute","دقيقة"]], c:0,
   ex:"<b>year</b> — a week is made of days; a year is made of months. <span class='ar'>الأسبوع من أيام، والسنة من شهور.</span>"},
@@ -313,6 +325,22 @@ const QS = [
   o:[["it hangs in the middle","يبقى معلّقًا في المنتصف"],["it floats","يطفو"],["it dissolves","يذوب"],["it sinks","يغوص"]], c:1,
   ex:"<b>it floats</b> — density = 120 ÷ 150 = 0.8 g/cm³, less than water. <span class='ar'>كثافته أقل من الماء.</span>"}
 ];
+const QS_P = [
+ {lvl:"استطلاع · Poll", en:"ما مدى معرفتكم بمقياس موهبة؟", ar:"How well do you know the Mawhiba Test?",
+  o:[["أعرفه جيدًا","I know it well"],["سمعت عنه فقط","I've only heard of it"],["لا أعرفه","I don't know it"]], c:null,
+  ex:"شكرًا لمشاركتكم — هذا اللقاء صُمّم لكم مهما كانت إجابتكم. <span class='en2'>Thank you — this session is for everyone.</span>"},
+ {lvl:"اختبروا معلوماتكم · Quick check", en:"طالب أدّى المقياس في الصف الثالث. هل يستطيع أن يختبر مرة أخرى في الصف الخامس؟", ar:"A student took the test in Grade 3. Can they take it again in Grade 5?",
+  o:[["نعم، في أي وقت","Yes, anytime"],["لا، المستوى نفسه","No, same level"],["نعم، إذا غيّر اللغة","Yes, if they change language"],["نعم، بعد سنة","Yes, after a year"]], c:1,
+  ex:"<b>لا</b> — الصفان الثالث والخامس في المستوى نفسه، وللطالب محاولة واحدة في كل مستوى. تتجدد الفرصة في الصف السادس. <span class='en2'>One attempt per level; a new chance starts in Grade 6.</span>"},
+ {lvl:"جرّبوا بأنفسكم · Try it", en:"الصندوق (أ) أثقل من (ب)، والصندوق (ج) أخف من (ب). أي الصناديق هو الأخف؟", ar:"Box A is heavier than B, and box C is lighter than B. Which box is the lightest?", img:"../img/pq-boxes.png",
+  o:[["الصندوق (أ)","box A"],["الصندوق (ج)","box C"],["متساوية","they are equal"],["الصندوق (ب)","box B"]], c:1,
+  ex:"<b>الصندوق (ج)</b> — أ أثقل من ب، وب أثقل من ج، إذن ج هو الأخف. <span class='en2'>A &gt; B &gt; C, so C is the lightest.</span>"},
+ {lvl:"جرّبوا بأنفسكم · Try it", en:"سمعت سارة صوت الأمواج وشعرت بالرمل تحت قدميها. أين هي؟", ar:"Sara heard the waves and felt sand under her feet. Where is she?", img:"../img/pq-beach.png",
+  o:[["المكتبة","the library"],["السوق","the market"],["المطبخ","the kitchen"],["الشاطئ","the beach"]], c:3,
+  ex:"<b>الشاطئ</b> — الأمواج والرمل معًا يدلّان على الشاطئ. <span class='en2'>Waves and sand together mean the beach.</span>"}
+];
+const SET = new URLSearchParams(location.search).get("set") === "parents" ? "parents" : "teachers";
+const QS = SET === "parents" ? QS_P : QS_T;
 const T = 20; // seconds per question
 const L = ["A","B","C","D"];
 const $ = id => document.getElementById(id);
@@ -328,8 +356,15 @@ onValue(ref(db, ".info/serverTimeOffset"), s => { offset = s.val() || 0; });
 const now = () => Date.now() + offset;
 
 function optHTML(q, i, extra=""){
- const [en, ar] = q.o[i];
- return `<button class="opt o${i} ${extra}" data-i="${i}"><span class="L">${L[i]}</span><span class="t"><span>${esc(en)}</span>${ar?`<small class="ar">${esc(ar)}</small>`:""}</span></button>`;
+ const [a, b] = q.o[i];
+ const sub = b && b !== a ? (SET==="parents" ? `<small class="en2">${esc(b)}</small>` : `<small class="ar">${esc(b)}</small>`) : "";
+ return `<button class="opt o${i} ${extra}" data-i="${i}"><span class="L">${L[i]}</span><span class="t"><span ${SET==="parents"?'class="ar"':""}>${esc(a)}</span>${sub}</span></button>`;
+}
+if (SET === "parents") {
+ document.body.classList.add("parents");
+ document.title = "تحدّي أولياء الأمور · Parents Challenge";
+ document.querySelectorAll(".kick").forEach(k=>{ if(k.textContent.includes("BRAIN CHALLENGE")) k.innerHTML = 'تحدّي أولياء الأمور · <span>PARENTS CHALLENGE</span>'; });
+ const nmIn = document.getElementById("inName"); if(nmIn) nmIn.placeholder = "اسمك · Your name";
 }
 
 
@@ -349,6 +384,9 @@ if (params.has("host")) host(); else player();
 /* ================= HOST ================= */
 function host(){
  document.body.classList.add("hostmode");
+ if(SET==="parents"){
+  const h=document.querySelector("#hStart h1"); h.textContent = "هل أنتم مستعدون؟"; h.style.direction="rtl"; h.style.textAlign="left";
+ }
  show("hStart");
  let code, g = null, timerInt = null, revealing = false;
  $("btnCreate").onclick = async () => {
@@ -369,7 +407,7 @@ function host(){
  function lobby(){
   show("hLobby");
   $("hCode").textContent = code;
-  const join = location.origin + location.pathname + "?code=" + code;
+  const join = location.origin + location.pathname + "?code=" + code + (SET==="parents" ? "&set=parents" : "");
   $("hUrl").textContent = join.replace(/^https?:\/\//,"");
   const qr = qrcode(0, "M"); qr.addData(join); qr.make();
   $("qr").innerHTML = qr.createImgTag(8, 8);
@@ -412,6 +450,7 @@ function host(){
   $("hQn").textContent = "Q" + (g.q+1);
   $("hLvl").textContent = q.lvl + "  ·  " + (g.q+1) + " / " + QS.length;
   $("hQen").textContent = q.en; $("hQar").textContent = q.ar;
+  if(q.img){ $("hQimg").src = q.img; $("hQimg").style.display = ""; } else $("hQimg").style.display = "none";
   $("hOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i)).join("");
   $("hExplain").style.display = "none"; $("hRevealCtr").style.display = "none"; $("hAnsList").innerHTML=""; $("hRight").innerHTML=""; $("hTime").classList.remove("hurry"); $("btnSkip").style.display = "";
   clearInterval(timerInt);
@@ -437,7 +476,7 @@ function host(){
   for(const [pid, p] of Object.entries(ps)){
    const a = ans[pid]; let pts = 0;
    if(a && typeof a.a === "number"){ counts[a.a]++; if(a.a === q.c && ((a.t||0) - (g.qStart||0)) <= (T+1.5)*1000){ const el = Math.min(T, Math.max(0, ((a.t||0) - (g.qStart||0))/1000)); pts = Math.round(1000 - 500*el/T); rights.push({p, pts}); } }
-   const streak = pts ? (p.streak||0)+1 : 0; const bonus = streak>=2 ? Math.min(300, 100*(streak-1)) : 0;
+   const streak = q.c == null ? (p.streak||0) : (pts ? (p.streak||0)+1 : 0); const bonus = streak>=2 ? Math.min(300, 100*(streak-1)) : 0;
    if(pts){ pts += bonus; const rr = rights[rights.length-1]; rr.pts = pts; rr.streak = streak; }
    upd[`players/${pid}/streak`] = streak;
    upd[`players/${pid}/prev`] = prevRank[pid];
@@ -448,12 +487,13 @@ function host(){
   upd.state = "reveal";
   await update(ref(db, "games/"+code), upd);
   const tot = counts.reduce((a,b)=>a+b,0) || 1;
-  $("hOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i, i===q.c?"right":"dim")).join("");
+  $("hOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i, q.c==null ? "" : (i===q.c?"right":"dim"))).join("");
   [...$("hOpts").children].forEach((b,i)=>{ const s=document.createElement("span"); s.className="bar"; s.textContent=counts[i]; b.appendChild(s); });
   $("hTime").textContent = "✓"; $("hTime").classList.remove("hurry"); $("hAnsList").innerHTML = "";
   rights.sort((a,b)=>b.pts-a.pts);
   $("hRight").innerHTML = rights.length ? `<span class="chip" style="background:var(--green);color:#fff">✓ Got it right · أجابوا صح</span>` + rights.map(r=>`<span class="chip">${esc(nm(r.p))}${r.streak>=2?` 🔥${r.streak}`:""}<span class="pp">+${r.pts}</span></span>`).join("") : `<span class="chip" style="background:var(--orange);color:#fff">Nobody got this one! · لم يُجب أحد بشكل صحيح</span>`;
-  if(rights.length) confetti(1800);
+  if(q.c == null) $("hRight").innerHTML = `<span class="chip" style="background:var(--green);color:#fff">شكرًا لمشاركتكم · Thank you for sharing</span>`;
+  else if(rights.length) confetti(1800);
   $("hExplain").innerHTML = q.ex; $("hExplain").style.display = "";
   $("btnSkip").style.display = "none"; $("hRevealCtr").style.display = "flex";
   $("btnBoard").textContent = qi === QS.length-1 ? "Final results ›" : "Leaderboard ›";
@@ -524,6 +564,7 @@ function player(){
    else if(st === "reveal"){
     clearInterval(tInt);
     const q = QS[g.q], mine = ((g.answers||{})[g.q]||{})[pid];
+    if(q.c == null){ show("pResult"); $("pResIcon").textContent="🙏"; $("pResTitle").textContent = "Thank you!"; $("pResAr").textContent = "شكرًا لمشاركتكم"; $("pResPts").textContent=""; $("pResTotal").textContent=""; return; }
     const ok = mine && mine.a === q.c;
     if(ok && !$("pResult").classList.contains("on")) confetti(1500);
     show("pResult");
@@ -550,6 +591,7 @@ function player(){
    show("pQ");
    $("pQn").textContent = `Q${g.q+1} / ${QS.length}`;
    $("pQen").textContent = q.en; $("pQar").textContent = q.ar;
+   if(q.img){ $("pQimg").src = q.img; $("pQimg").style.display = ""; } else $("pQimg").style.display = "none";
    $("pOpts").innerHTML = q.o.map((_,i)=>optHTML(q,i)).join("");
    [...$("pOpts").children].forEach(b => b.onclick = async () => {
     [...$("pOpts").children].forEach(x=>x.disabled=true);
