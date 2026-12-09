@@ -497,9 +497,13 @@ function host(){
   $("hExplain").innerHTML = q.ex; $("hExplain").style.display = "";
   $("btnSkip").style.display = "none"; $("hRevealCtr").style.display = "flex";
   $("btnBoard").textContent = qi === QS.length-1 ? "Final results ›" : "Leaderboard ›";
+  clearTimeout(autoBoard);
+  autoBoard = setTimeout(() => { if(g.state === "reveal" && g.q === qi) $("btnBoard").click(); }, 7000);
  }
 
+ let autoBoard = null;
  $("btnBoard").onclick = async () => {
+  clearTimeout(autoBoard);
   if(g.q === QS.length-1){ await update(ref(db,"games/"+code),{state:"end"}); return finale(); }
   await update(ref(db,"games/"+code),{state:"board"});
   show("hBoard");
